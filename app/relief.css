@@ -1,0 +1,268 @@
+/* =====================================================================
+   Relief-Komponenten · nachgebaut nach dem Original-Logo von Rainer Weber
+   ---------------------------------------------------------------------
+   Vier konzentrische Ebenen mit derselben Blattform (wie im Logo):
+     1. Außenfläche  – Verlauf hell → dunkel entlang der Farbachse
+     2. Kontur       – ::before, eigener Linienverlauf (Highlight/Schatten)
+     3. Rahmenband   – ::after, wieder Flächenverlauf; lässt die Kontur
+                       als schmale Linie stehen
+     4. Innenfläche  – .relief__face, gegenläufiger Verlauf → Relief
+   Kein box-shadow, kein Glow, kein Glanz, keine Bilder.
+   ===================================================================== */
+
+:root {
+  /* Farbfamilien – aus dem Original-Logo gemessen, zentral tauschbar.
+     -l/-d = Fläche hell/dunkel · -ring-l/-ring-d = Konturlinie          */
+  --relief-blue-l:   #22B3E8;  --relief-blue-d:   #1590C6;
+  --relief-blue-ring-l:   #2CC0F2;  --relief-blue-ring-d:   #0E86B8;
+
+  --relief-green-l:  #B8D82E;  --relief-green-d:  #72C044;
+  --relief-green-ring-l:  #C9E12B;  --relief-green-ring-d:  #6CBD45;
+
+  --relief-orange-l: #FBAB3B;  --relief-orange-d: #F05A24;
+  --relief-orange-ring-l: #FDB83E;  --relief-orange-ring-d: #FCAA38;
+
+  --relief-purple-l: #932B8F;  --relief-purple-d: #6B3295;
+  --relief-purple-ring-l: #8E2B90;  --relief-purple-ring-d: #5E2F8C;
+
+  /* Verlaufsachsen wie im Logo: Blau oben links → unten rechts,
+     die anderen oben rechts → unten links. Blau hat ein quer laufendes
+     Rahmenband (unten links hell, oben rechts dunkel).                  */
+  --relief-blue-angle:   135deg;  --relief-blue-band-angle: 45deg;
+  --relief-green-angle:  225deg;
+  --relief-orange-angle: 225deg;
+  --relief-purple-angle: 225deg;
+
+  /* Textfarben – WCAG AA auf beiden Enden des Innenflächen-Verlaufs */
+  --relief-ink:      #1F2937;   /* Grün          ≥ 6,5 : 1 */
+  --relief-ink-deep: #111827;   /* Blau, Orange  ≥ 4,9 : 1 */
+  --relief-white:    #FFFFFF;   /* Violett       ≥ 7,0 : 1 */
+
+  --relief-gap:   12px;
+  --relief-speed: 200ms;
+  --relief-font:  "DM Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* ---------- Basis ---------------------------------------------------- */
+
+.relief {
+  --l:  var(--relief-blue-l);       --d:  var(--relief-blue-d);
+  --rl: var(--relief-blue-ring-l);  --rd: var(--relief-blue-ring-d);
+  --a:  var(--relief-blue-angle);
+  --fg: var(--relief-ink-deep);
+
+  --outer: linear-gradient(var(--a), var(--l), var(--d));
+  --ring:  linear-gradient(var(--a), var(--rl), var(--rd));
+  --band:  linear-gradient(var(--ba, var(--a)), var(--l), var(--d));
+  --face:  linear-gradient(var(--a), var(--d), var(--l));
+
+  /* Geometrie: Button md als Basis – Größen/Kachel überschreiben */
+  --ring-in: .16em;  --band-in: .26em;  --face-in: .5em;
+  --r-outer: 1.2em;  --r-ring:  1.1em;  --r-band: 1.02em; --r-face: .86em;
+
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  padding: var(--face-in);
+  border-radius: var(--r-outer) 0 var(--r-outer) 0;
+  background: var(--outer);
+  color: var(--fg);
+  font: inherit;
+  font-family: var(--relief-font);
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.relief::before,
+.relief::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+/* Ebene 2: Kontur */
+.relief::before {
+  inset: var(--ring-in);
+  background: var(--ring);
+  border-radius: var(--r-ring) 0 var(--r-ring) 0;
+}
+/* Ebene 3: Rahmenband */
+.relief::after {
+  inset: var(--band-in);
+  background: var(--band);
+  border-radius: var(--r-band) 0 var(--r-band) 0;
+}
+/* Ebene 4: Innenfläche – trägt den Inhalt */
+.relief__face {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  border-radius: var(--r-face) 0 var(--r-face) 0;
+  background: var(--face);
+  transition: transform var(--relief-speed) ease-out,
+              filter    var(--relief-speed) ease-out;
+}
+
+/* ---------- Form B (gespiegelt) --------------------------------------- */
+
+.relief--b                 { border-radius: 0 var(--r-outer) 0 var(--r-outer); }
+.relief--b::before         { border-radius: 0 var(--r-ring)  0 var(--r-ring);  }
+.relief--b::after          { border-radius: 0 var(--r-band)  0 var(--r-band);  }
+.relief--b > .relief__face { border-radius: 0 var(--r-face)  0 var(--r-face);  }
+
+/* ---------- Farbfamilien --------------------------------------------- */
+
+.relief--blue {
+  --l: var(--relief-blue-l);  --d: var(--relief-blue-d);
+  --rl: var(--relief-blue-ring-l);  --rd: var(--relief-blue-ring-d);
+  --a: var(--relief-blue-angle);  --ba: var(--relief-blue-band-angle);
+  --fg: var(--relief-ink-deep);
+}
+.relief--green {
+  --l: var(--relief-green-l);  --d: var(--relief-green-d);
+  --rl: var(--relief-green-ring-l);  --rd: var(--relief-green-ring-d);
+  --a: var(--relief-green-angle);
+  --fg: var(--relief-ink);
+}
+.relief--orange {
+  --l: var(--relief-orange-l);  --d: var(--relief-orange-d);
+  --rl: var(--relief-orange-ring-l);  --rd: var(--relief-orange-ring-d);
+  --a: var(--relief-orange-angle);
+  --fg: var(--relief-ink-deep);
+}
+.relief--purple {
+  --l: var(--relief-purple-l);  --d: var(--relief-purple-d);
+  --rl: var(--relief-purple-ring-l);  --rd: var(--relief-purple-ring-d);
+  --a: var(--relief-purple-angle);
+  --fg: var(--relief-white);
+}
+
+/* ---------- Zustände -------------------------------------------------- */
+
+/* Hover: Innenfläche wächst leicht und hellt auf */
+.relief:not(:disabled, [aria-disabled="true"], .is-disabled):hover > .relief__face,
+.relief.is-hover > .relief__face {
+  transform: scale(1.04);
+  filter: brightness(1.08);
+}
+
+/* Active: alle Verläufe kehren sich um → Fläche wirkt eingedrückt */
+.relief:not(:disabled, [aria-disabled="true"], .is-disabled):active,
+.relief.is-active {
+  --outer: linear-gradient(var(--a), var(--d), var(--l));
+  --ring:  linear-gradient(var(--a), var(--rd), var(--rl));
+  --band:  linear-gradient(var(--ba, var(--a)), var(--d), var(--l));
+  --face:  linear-gradient(var(--a), var(--l), var(--d));
+}
+.relief:not(:disabled, [aria-disabled="true"], .is-disabled):active > .relief__face,
+.relief.is-active > .relief__face {
+  transform: scale(.97);
+  filter: none;
+}
+
+/* Focus: 3-px-Ring im dunklen Ton, folgt der Blattform */
+.relief:focus { outline: none; }
+.relief:focus-visible,
+.relief.is-focus {
+  outline: 3px solid var(--d);
+  outline-offset: 3px;
+}
+
+/* Disabled */
+.relief:disabled,
+.relief[aria-disabled="true"],
+.relief.is-disabled {
+  opacity: .5;
+  filter: saturate(.15);
+  cursor: not-allowed;
+}
+.relief:disabled > .relief__face,
+.relief[aria-disabled="true"] > .relief__face,
+.relief.is-disabled > .relief__face {
+  transform: none;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .relief > .relief__face {
+    transform: none !important;
+    transition: filter var(--relief-speed) ease-out;
+  }
+}
+
+/* ---------- Button ----------------------------------------------------
+   Maße in em, Radien ≈ 35 % der Höhe der jeweiligen Ebene (Blattcharakter wie im Logo).
+   sm: nur Außen- und Innenfläche.                                      */
+
+.relief-btn {
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: .01em;
+}
+.relief-btn > .relief__face {
+  padding: .6em 1.3em;
+  white-space: nowrap;
+}
+
+.relief-btn.relief--sm {
+  font-size: .9375rem;
+  --face-in: .3em;
+  --r-outer: 1.03em;  --r-face: .82em;
+}
+.relief-btn.relief--sm::before,
+.relief-btn.relief--sm::after { display: none; }
+.relief-btn.relief--sm > .relief__face { padding: .55em 1em; }
+
+.relief-btn.relief--md { font-size: 1rem; }
+
+.relief-btn.relief--lg {
+  font-size: 1.125rem;
+  --ring-in: .18em;  --band-in: .3em;  --face-in: .6em;
+  --r-outer: 1.35em;  --r-ring: 1.22em;  --r-band: 1.14em;  --r-face: .93em;
+}
+.relief-btn.relief--lg > .relief__face { padding: .7em 1.5em; }
+
+/* ---------- Kachel ----------------------------------------------------
+   Quadratisch, alles in Prozent → in jeder Größe exakt wie das Logo.
+   Kontur 6,5 % · Band 9,5 % · Innenfläche 20 % eingerückt.            */
+
+.relief-tile {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 1;
+  font-size: 1rem;
+  --ring-in: 6.5%;  --band-in: 9.5%;  --face-in: 20%;
+  --r-outer: 30%;   --r-ring: 29%;    --r-band: 28%;   --r-face: 22%;
+}
+.relief-tile > .relief__face {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: .35em;
+  padding: 11%;
+  text-align: left;
+}
+.relief-tile__icon  { width: 1.75em; height: 1.75em; flex: 0 0 auto; margin-bottom: auto; }
+.relief-tile__title { font-weight: 600; font-size: 1.125em; line-height: 1.2; }
+.relief-tile__text  { font-size: .875em; line-height: 1.4; }
+
+/* ---------- Grid 2 × 2 wie im Logo ------------------------------------
+   oben links A · oben rechts B · unten links B · unten rechts A          */
+
+.relief-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--relief-gap);
+}
+@media (max-width: 600px) {
+  .relief-grid { grid-template-columns: 1fr; justify-items: center; }
+  .relief-grid > .relief-tile { max-width: 320px; }
+}
